@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangGraph Multimedia Processor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 LangGraph Multimedia Processor</h1>
+            <p>Upload images, audio files, and text to get AI-powered analysis</p>
+        </header>
+
+        <form id="uploadForm" class="upload-form">
+            <div class="form-group">
+                <label for="textInput">Text Input (Optional)</label>
+                <textarea 
+                    id="textInput" 
+                    name="text_input" 
+                    placeholder="Enter your question or provide context about the files you're uploading..."
+                    rows="4"
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="imageInput">Images (Max 5 files)</label>
+                <div class="file-input-container">
+                    <input 
+                        type="file" 
+                        id="imageInput" 
+                        name="images" 
+                        accept="image/*" 
+                        multiple 
+                        class="file-input"
+                    >
+                    <div class="file-input-label">
+                        <span>📷 Choose Image Files</span>
+                        <span class="file-count" id="imageCount">No files selected</span>
+                    </div>
+                </div>
+                <div id="imagePreview" class="file-preview"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="audioInput">Audio Files (Max 2 files)</label>
+                <div class="file-input-container">
+                    <input 
+                        type="file" 
+                        id="audioInput" 
+                        name="audios" 
+                        accept="audio/*" 
+                        multiple 
+                        class="file-input"
+                    >
+                    <div class="file-input-label">
+                        <span>🎵 Choose Audio Files</span>
+                        <span class="file-count" id="audioCount">No files selected</span>
+                    </div>
+                </div>
+                <div id="audioPreview" class="file-preview"></div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="submit-btn">
+                <span id="submitText">Process Content</span>
+                <div id="loadingSpinner" class="spinner hidden"></div>
+            </button>
+        </form>
+
+        <div id="results" class="results hidden">
+            <h2>📊 Analysis Results</h2>
+            <div id="processingInfo" class="processing-info"></div>
+            <div id="response" class="response-content"></div>
+        </div>
+
+        <div id="error" class="error hidden">
+            <h3>❌ Error</h3>
+            <p id="errorMessage"></p>
+        </div>
+
+        <div class="workflow-info">
+            <h3>🔄 Workflow Process</h3>
+            <div class="workflow-steps">
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <div class="step-content">
+                        <strong>User Node</strong>
+                        <p>Processes your input and uploaded files</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <div class="step-content">
+                        <strong>Processor Node</strong>
+                        <p>Analyzes images, transcribes audio, performs web searches</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <div class="step-content">
+                        <strong>Answer Node</strong>
+                        <p>Synthesizes all information and provides final response</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
