@@ -106,65 +106,15 @@ def web_search(query: str) -> str:
                     "content": f"Search for information about: {query}"
                 }
             ],
-            model="openai/gpt-oss-20b",
-            temperature=1,
-            max_completion_tokens=2048,
-            top_p=1,
-            stream=False,
-            stop=None,
-            tool_choice="required",
-            tools=[
-                {
-                    "type": "browser_search"
-                }
-            ]
+            model="groq/compound",
+            search_settings = {
+           "exclude_domains": ["wikipedia.org"]
+         }
         )
 
         return chat_completion.choices[0].message.content
     except Exception as e:
         return f"Error performing web search: {str(e)}"
 
-@tool
-def reasoning_analysis(combined_info: str, user_query: str) -> str:
-    """
-    Perform deep reasoning analysis using Groq reasoning model.
-    
-    Args:
-        combined_info: Combined information from all sources
-        user_query: Original user query
-        
-    Returns:
-        Reasoning analysis result
-    """
-    try:
-        prompt = f"""
-        User Query: {user_query}
-        
-        Available Information:
-        {combined_info}
-        
-        Please analyze all the provided information and provide a comprehensive, well-reasoned response to the user's query. 
-        Consider all aspects of the multimedia content (images, audio, text) and provide insights, connections, and conclusions.
-        """
-
-        completion = client.chat.completions.create(
-            model="deepseek-r1-distill-llama-70b",
-            messages=[
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ],
-            temperature=0.6,
-            max_completion_tokens=1024,
-            top_p=0.95,
-            stream=False,
-            reasoning_format="raw"
-        )
-
-        return completion.choices[0].message.content
-    except Exception as e:
-        return f"Error in reasoning analysis: {str(e)}"
-
 # List of all tools for easy import
-TOOLS = [transcribe_audio, analyze_image, web_search, reasoning_analysis]
+TOOLS = [transcribe_audio, analyze_image, web_search]

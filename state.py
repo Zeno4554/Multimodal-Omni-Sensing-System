@@ -16,6 +16,7 @@ class GraphState(TypedDict):
         processor_output: Combined analysis from processor node
         final_response: Final response from answer node
         error: Any error that occurred during processing
+        conversation: List of conversation history between agent and human
     """
     messages: List[BaseMessage]
     user_input: Optional[str]
@@ -27,3 +28,4 @@ class GraphState(TypedDict):
     processor_output: Optional[str]
     final_response: Optional[str]
     error: Optional[str]
+    conversation: List[dict]

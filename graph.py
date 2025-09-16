@@ -2,6 +2,7 @@ from langgraph.graph import StateGraph, END
 from state import GraphState
 from nodes import user_node, processor_node, answer_node
 
+
 def create_graph():
     """
     Create and configure the LangGraph workflow.
@@ -28,7 +29,7 @@ def create_graph():
     
     return app
 
-def run_graph(user_input: str = "", image_paths: list = None, audio_paths: list = None):
+def run_graph(user_input: str = "", image_paths: list = None, audio_paths: list = None, conversation: list = None):
     """
     Run the complete graph with given inputs.
     
@@ -36,6 +37,7 @@ def run_graph(user_input: str = "", image_paths: list = None, audio_paths: list 
         user_input: Text input from user
         image_paths: List of image file paths
         audio_paths: List of audio file paths
+        conversation: List of conversation history between agent and human
         
     Returns:
         Final state with response
@@ -44,6 +46,8 @@ def run_graph(user_input: str = "", image_paths: list = None, audio_paths: list 
         image_paths = []
     if audio_paths is None:
         audio_paths = []
+    if conversation is None:
+        conversation = []
     
     # Create initial state
     initial_state = {
@@ -56,13 +60,13 @@ def run_graph(user_input: str = "", image_paths: list = None, audio_paths: list 
         "web_search_results": None,
         "processor_output": None,
         "final_response": None,
-        "error": None
+        "error": None,
+        "conversation": conversation
     }
     
     # Create and run graph
     app = create_graph()
     result = app.invoke(initial_state)
-    
     return result
 
 if __name__ == "__main__":

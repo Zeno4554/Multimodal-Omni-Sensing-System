@@ -5,9 +5,10 @@ from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain.agents import create_tool_calling_agent, AgentExecutor
 from langchain_core.messages import HumanMessage
+from groq import Groq
 
 from state import GraphState
-from tools import TOOLS, transcribe_audio, analyze_image, web_search, reasoning_analysis
+from tools import TOOLS, transcribe_audio, analyze_image, web_search
 
 # Load environment variables
 load_dotenv()
@@ -87,16 +88,15 @@ def processor_node(state: GraphState) -> Dict[str, Any]:
                 analysis = analyze_image(img_path)
                 image_analysis.append(f"Image {img_path}: {analysis}")
 
-            print("image analysis results:")
-            for result in image_analysis:
-                print(f" - {result}")
+        print("image analysis results:")
+        for result in image_analysis:
+            print(f" - {result}")
 
         # Process audio
         audio_transcription = []
         for audio_path in state.get("audio_paths", []):
             if os.path.exists(audio_path):
-                transcription = transcribe_audio.invoke
-                ({"audio_path": audio_path})
+                transcription = transcribe_audio.invoke({"audio_path": audio_path})
                 audio_transcription.append(f"Audio {audio_path}: {transcription}")
 
         print("audio transcription results:")
@@ -111,7 +111,7 @@ def processor_node(state: GraphState) -> Dict[str, Any]:
             search_keywords = ["latest", "recent", "current", "news", "today", "update"]
             if any(keyword in user_input.lower() for keyword in search_keywords):
                 web_search_results = web_search.invoke({"query": user_input})
-        
+        print(f"web search results: {web_search_results}")
         # Combine all processing results
         processor_output = f"""
         MULTIMEDIA ANALYSIS RESULTS:
@@ -159,11 +159,51 @@ def answer_node(state: GraphState) -> Dict[str, Any]:
             # Fallback if processor failed
             final_response = "I apologize, but I wasn't able to process your multimedia content properly. Please try again."
         else:
-            # Use reasoning model for final analysis
-            final_response = reasoning_analysis.invoke({
-                "combined_info": processor_output,
-                "user_query": user_input
-            })
+            # Convert conversation list to readable string format
+            conversation_list = state.get("conversation", [])
+            conversation_str = ""
+            for entry in conversation_list:
+                if entry.get("role") == "human":
+                    conversation_str += f"Human: {entry.get('content', '')}\n"
+                    if entry.get("image_paths"):
+                        conversation_str += f"  Images: {', '.join(entry.get('image_paths', []))}\n"
+                    if entry.get("audio_paths"):
+                        conversation_str += f"  Audio: {', '.join(entry.get('audio_paths', []))}\n"
+                elif entry.get("role") == "agent":
+                    conversation_str += f"Agent: {entry.get('content', '')}\n"
+                conversation_str += "\n"
+            # Use reasoning model directly for final analysis
+            client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+            
+            prompt = f"""
+            User Query: {user_input}
+            
+            Available Information:
+            {processor_output}
+            
+            Please analyze all the provided information and provide a comprehensive, well-reasoned response to the user's query. 
+            Consider all aspects of the multimedia content (images, audio, text) and provide insights, connections, and conclusions.
+            
+            Conversation History:
+            {conversation_str}
+            """
+
+            completion = client.chat.completions.create(
+                model="deepseek-r1-distill-llama-70b",
+                messages=[
+                    {
+                        "role": "user",
+                        "content": prompt
+                    }
+                ],
+                temperature=0.6,
+                max_completion_tokens=1024,
+                top_p=0.95,
+                stream=False,
+                reasoning_format="raw"
+            )
+
+            final_response = completion.choices[0].message.content
         
         print("Final response generated")
         
